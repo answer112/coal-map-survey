@@ -1,0 +1,31 @@
+# Foreground errors, lost support and the cost of map repair
+
+Download [coal-errors.zip](./coal-errors.zip) and verify SHA-256 37a59a9543c31d1f12fb537fc4390f5935a22f016392ccb5c3d8e38b932eb2ab. This extension uses the [batch reconstruction experiment](https://github.com/answer112/coal-map-survey/blob/00e1ebf4a03e5bb5d01c4b818813194ab8aa0f5b/coal-batches.md) and adds a test with eight descriptions and doubled visual logits, signed error accounting, individual pixel-path checks, score and area queues and sender and receiver timings. There are no images, label rasters or trained model files in this archive.
+
+## Numerical replay
+
+Extract to ERROR. From that directory run the following commands with Python 3.10+ and assertions enabled. They do not require other packages.
+
+    python -I -B summary85.py . check.json
+    python -I -B -c "import json,pathlib as p; r=lambda x:json.loads(p.Path(x).read_text()); assert r('check.json')==r('results85.json')"
+
+The eight data files pair the main development and held geographic evaluations with four settings. Eight and tight use the related eight prompts. Base and double use all fourteen. Tight and double use twice the initial logit scale. Only the two eight-description settings include logs of local elapsed times. The logs are observations on the study machine. Use the archived logs for exact numerical comparison. No time log is an input to the mark, mask or ranking decisions.
+
+## Reading the data
+
+- Each per-tile file extends the schema of the batch experiment. The new errors arrays contain false positive and false negative counts in all windows, followed by the corresponding two counts in windows of initially matched detections. Each layer counts separately, with the union of windows taken before counting. Visual repeats the initial layer for each description. Single is Independent and bank is Joint pruning.
+- In pairs, each line corresponds to an unordered pair in lexicographic order. It gives the number of supported differences no longer supported, then the number of those differences still displayed. The first minus the second is the count of removed differences. The implementation verifies per-layer nesting of the two masks and of the supported foreground sets. The counts are checked against the net support difference.
+- In results85.json, fp_fixed and fn_new compare Independent to Joint pruning. Saved is the first minus the second. Rate is saved per 10,000 layer pixels. In groups, each entry gives the group alone and its complement. Group labels are those of the fourteen-layer comparison. Extremes list the most negative and most positive changes in all and matched windows by tile, with rows [tile, all, near].
+- In the 16 and 64 branches, the five entries for all, area, score, area_path and score_path count detections considered, those qualifying for the path criterion, passes, passes with the representative patch overlapping the assigned label, and passes with it inside that label. Area and score use 59 or 31 detections after visible screening. The last two orders filter for path before taking the same budget. Ties are broken by numeric tile then initial raster component. Overlap and passes within a method give the number of shared records in the area and score lists and the number passing in that intersection. Area_overlap and score_overlap compare methods at the same ordering. Pass_ids gives the number unique to the first method, shared, and unique to the second.
+- The profile branch reports elapsed milliseconds starting with individual revisions and their deletion lists in memory. For each tile the per-run records are seconds at sender, seconds at receiver, extra nonempty sweeps beyond the first conflict mask, and list bytes. The two orders alternate. The B list is the intersection of the union of separate deletions with the union of independent maps. For Delta the sender continues the same removal process before encoding. It then transmits the coordinates that remove foreground from at least one delivered map. The median time across four runs is used per tile and then the median across tiles. The total uses the sum within each run. No network or original image loading is timed.
+
+## Full check with saved grids and labels
+
+Extract [the previous release](https://github.com/answer112/coal-map-survey/blob/d2c67156dd61c0cd53d93c34d2580523a0db212a/coal-local.md) to LOCAL. The [three-map guide](https://github.com/answer112/coal-map-survey/blob/72928829ed15ee7a8d1575f7267c35b2563c8016/coal-triples.md) gives the directories DATA (records and geometry together), STABILITY, DIRECT, PAIRS and LIST. Also extract [TRIPLES](https://github.com/answer112/coal-map-survey/blob/72928829ed15ee7a8d1575f7267c35b2563c8016/coal-triples.md), [RECIPIENT](https://github.com/answer112/coal-map-survey/blob/f0607dea5340b6c6d2a9d223ba86b2582c39ab7f/coal-recipient.md), [RETENTION](https://github.com/answer112/coal-map-survey/blob/5fec8d95106a69de2dd51e443b372e7303dadea9/coal-retention.md), [TRACE](https://github.com/answer112/coal-map-survey/blob/9c8aafa0638bf42abb2954150ba09e0def94d169/coal-trace.md). Copy screen72.py from [the screening release](https://github.com/answer112/coal-map-survey/blob/86a6eab11ae7011b720b6bb0672e982c445ef302/coal-screening.md) beside these new scripts. Use NumPy, SciPy and Pillow. VAL and TRAIN denote the original CWDset labels/val and labels/train folders. Use absolute paths and new output names. No training or RGB input is needed for these replays.
+
+From ERROR run this command with SETTING replaced in turn by eight, tight, base and double. Use one fresh DEST. Optionally supply --gates CACHE/external.npz from the [inspection comparison](https://github.com/answer112/coal-map-survey/blob/496327e5e058226b7d75578b09d8041cb0a0014b/coal-queues.md) for the original scale. This option is ignored at doubled scale. Compare only the eight setting-pool JSON data files for equality, as timings vary.
+
+    python -B records85.py DATA STABILITY DIRECT TRIPLES RECIPIENT RETENTION PAIRS LIST LOCAL TRACE/panel66.json VAL TRAIN DEST --mode SETTING --jobs 6
+
+For full scoring the script uses NumPy, Pillow and SciPy. The receiver is checked against the simultaneous results in each run before label scoring. A smoke test using --test cannot be used for a full tabulation.
+
