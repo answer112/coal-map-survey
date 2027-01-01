@@ -1,0 +1,29 @@
+# Which records remain comparable when the requirements change?
+
+Download [coal-bounds.zip](./coal-bounds.zip), SHA-256 0712d138f5dc0d88408e0cba4dac1dec31b93164167069739f5f52d2227f76a5. The [numerical replay guide](https://github.com/answer112/coal-map-survey/blob/944fd4c0787c5b8fdef36283b1f4de917f380118/coal-inspections.md) links the other figures, inputs and training code. For the new figure on screening and score limits, run these commands after extracting the archive in a fresh folder with Python 3.10 or later.
+
+    python -I -B summary96.py . check.json
+    python -I -B -c "import json,pathlib as p; r=lambda x:json.loads(p.Path(x).read_text()); assert r('check.json')==r('results96.json')"
+
+Use the same directory for this calculation only. Archived filenames such as eight-main.json also occur in other packages with different contents. No images, source annotation rasters or model parameters are distributed here. Counts and scores describe records on the same set of tiles and are not independent samples.
+
+Each output row of eight and filtered gives an assigned reference number (zero for none), complete mask links with the intended peak alone, whether this and box tests hold, maximum distance outside the window (minus one when links and membership fail), number of prompts merging the record, supported pixel-pair count, Path at 64, Pass, and stable reference agreement. Limits contains the original assignment, initial visual confidence, a check for links between the components at the peak, and the scores of the other peaks in each such component. The support files are copied from [the path flag package](https://github.com/answer112/coal-map-survey/blob/1d6f7fe5b48619b30552c82099baaf5ce6bd1907/coal-path-flags.md). They supply visible counts for the primary inventory.
+
+In results96.json, eight and filtered denote the entire and the rebuilt inventory. Pairs checks individual comparisons. Mask requires all 36 links and the right peak alone, box also requires all 36 box checks, and the numbers 0 to 16 allow that many cells of margin in addition to the box and mask checks. The source may be Full or Window copy. Common gives results on records that pass the stated screen, added gives the rest. Source and Joint list support counts, Path, Pass and Stable. Net takes all Joint support minus screened source support. Response gives record count, visible and supported pixel-pair counts, records with positive support, Path, Pass, and records with a visible difference but no support. Threshold gives number retained, failures on them with the old peak list, failures with the new peak list, failed links on the actual peak-bearing components and records recoverable at some threshold despite a baseline failure.
+
+## Reconstruction
+
+Extract [the previous release](https://github.com/answer112/coal-map-survey/blob/d2c67156dd61c0cd53d93c34d2580523a0db212a/coal-local.md) to LOCAL. The [three-map guide](https://github.com/answer112/coal-map-survey/blob/72928829ed15ee7a8d1575f7267c35b2563c8016/coal-triples.md) gives the directories DATA (records and geometry together), STABILITY, DIRECT, PAIRS and LIST. Also extract [TRIPLES](https://github.com/answer112/coal-map-survey/blob/72928829ed15ee7a8d1575f7267c35b2563c8016/coal-triples.md), [RECIPIENT](https://github.com/answer112/coal-map-survey/blob/f0607dea5340b6c6d2a9d223ba86b2582c39ab7f/coal-recipient.md), [RETENTION](https://github.com/answer112/coal-map-survey/blob/5fec8d95106a69de2dd51e443b372e7303dadea9/coal-retention.md), [TRACE](https://github.com/answer112/coal-map-survey/blob/9c8aafa0638bf42abb2954150ba09e0def94d169/coal-trace.md). Copy screen72.py from [the screening release](https://github.com/answer112/coal-map-survey/blob/86a6eab11ae7011b720b6bb0672e982c445ef302/coal-screening.md) beside these new scripts. Use NumPy, SciPy and Pillow. VAL and TRAIN denote the original CWDset labels/val and labels/train folders. Use absolute paths and new output names. No training or RGB input is needed for these replays.
+
+To check the held gates for the eight-neighbor analysis, create a new directory CACHE and run the external branch from [STABILITY](https://github.com/answer112/coal-map-survey/blob/4429addde513dab991082b3a39365b5c36ab0e1b/coal-stability.md). Use a fresh output file. Run inside the STABILITY directory, with the indicated paths set to their absolute locations.
+
+    python -B fits69.py DATA PAIRS TRAIN new_held.json --geometry geo69.npz --cases cases69.jsonl.gz --blocks groups69.json --cache CACHE --jobs 3
+
+Use fresh output directories. Both scripts expect the same input layout. Supply the original label TIFFs. The first two commands reconstruct the complete outputs under the two planning rules. The last reconstruction only needs the scores. Copy the two support files from this archive to DEST before computing the summary.
+
+    python -B protected96.py DATA STABILITY DIRECT TRIPLES RECIPIENT RETENTION PAIRS LIST LOCAL TRACE/panel66.json VAL TRAIN DEST --mode eight --gates CACHE/external.npz --jobs 6
+    python -B protected96.py DATA STABILITY DIRECT TRIPLES RECIPIENT RETENTION PAIRS LIST LOCAL TRACE/panel66.json VAL TRAIN DEST --mode filtered --gates CACHE/external.npz --jobs 6
+    python -B limits96.py DATA STABILITY DIRECT TRIPLES RECIPIENT RETENTION PAIRS LIST LOCAL TRACE/panel66.json VAL TRAIN DEST --mode eight --gates CACHE/external.npz --jobs 6
+    python -I -B summary96.py DEST check2.json
+
+The two .90 comparisons on Full keep its original eight masks fixed, changing the peaks considered. For the rebuilt list the protected outputs are recomputed from scratch. The mask assigned to any rejected initial component stays background in the protected outputs. This is a sensitivity check performed after viewing score distributions, not a recommended operating point.
