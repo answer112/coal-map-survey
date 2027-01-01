@@ -1,0 +1,13 @@
+# Original sites by identity, initial assignment and size
+
+[Cross-tabulation script and totals](./coal-site-strata.zip), SHA-256 1133a48b2f91ba7cba57ffc872d87d962c4328ed44069e84f1a2c63a3714d0a8.
+
+Extract the [inventory archive](https://github.com/answer112/coal-map-survey/blob/5de4a70dc7a4a4cdfff737a168a5e92d973d38fd/coal-inventory-cost.md) as INVENTORY and the [footprint choices](https://github.com/answer112/coal-map-survey/blob/4784724604f2533fc45da2cd7f0b618b854ba885/coal-stack-choice.md) as STACK. Extract this small package separately. From there, replace the directory placeholders with their absolute paths and run the following with standard Python.
+
+    python -I -B summary109.py INVENTORY STACK check.json
+    python -I -B -c "import json,pathlib as p; f=lambda x:json.loads(p.Path(x).read_text()); assert f('check.json')==f('results109.json')"
+
+There is no model or image input. Count the largest original supported patch at each record before looking at an assignment. Each row of panels begins with number of records and initial sites meeting the indicated threshold (16 or 64). Four subsequent triples give sites retaining the threshold, sites intact and total supported pixel-pair count, in order joint pruning, whole-tile selection, per-record cut and per-record fallback. The original readback and assignment indicators give four disjoint groups (m matched, n unmatched, r readable, f failed). Size uses the assigned within-tile annotation area below or at least 15,625 cells. The geographic groups are inherited from the earlier releases.
+
+The fallback calculation concerns the second choice only. It uses the fast path in closure64.solve. On a tile with two feasible sources this returns the independent strict-gain choices as soon as they satisfy the contact constraints. A different stored optimum therefore identifies a violated implication, and conversely every violation forces a different feasible vector. Substitute the archived whole-tile choice on those tiles to reconstruct the counts. No flow time for a hypothetical implementation is inferred. The conflict rows list tile, number of constraints, gain vector, unconstrained and feasible vectors, whole-tile choice, cost of feasibility and advantage over whole-tile selection in the supported total. The last two columns are the recorded medians in milliseconds of the existing whole and exact implementations on these tiles. The seed checks count tiles, tiles with constraints, tiles triggering fallback, triggers with multiple constraints, loss relative to the independent upper bound, and supported total gained by exact selection over fallback. Identical totals do not imply identical output pixels.
+
