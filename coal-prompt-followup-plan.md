@@ -1,0 +1,15 @@
+# Comparing the reference fields of a separation test
+
+This is a follow-up to the [initial twelve requests](https://github.com/answer112/coal-map-survey/blob/84c4f077da7d3b983e1450eb3df57942f679a967/coal-prompt-barriers.md). The same tiles have already been used for development. This follow-up changes words, not study regions. We have examined all earlier outputs, including a comparison in which the barrier based on the mean of eight planning grids gave 5105 certificates versus 4895 for the upper grid. The following analysis is fixed before generating the next twelve responses.
+
+* Keep the original 508 pairs, sites, weights and training. Use the original empty slot, unit cap and eight English planning grids. Evaluate these six paired English and Chinese descriptions in the order English 1 to 6, then Chinese 1 to 6. The two lists were composed as approximate counterparts, without independent translation or token matching. Include every response. The first two planning phrases check numerical replay.
+  * 1. a dump for coal mine waste rock / 煤矿废石排土场
+  * 2. a pile of coal gangue near a mine / 矿区附近的煤矸石堆
+  * 3. a stockpile of waste rock from mining coal / 采煤废石堆放场
+  * 4. coal mine spoil heaps on the ground / 地面上的煤矿弃渣堆
+  * 5. a mound of discarded rock at a coal mine / 煤矿丢弃的石料堆
+  * 6. coal waste material piled in the open / 露天堆放的采煤废料
+* Compute a barrier by the original widest-path construction starting at each of these fields: zero (Visual), the first planning grid after interpolation, the average, the individual grid giving the smallest increment (first in a tie), the pixelwise maximum after interpolation, and the interpolation of the tokenwise maximum. Use the same detector and sparse inequality test. Defer at zero increment. The upper-grid guarantee applies to the tokenwise maximum. Mean uses the grid centroid as a center for new descriptions. Only the reference used to select a barrier changes.
+* Primary comparison in this follow-up is the centroid versus the visual and token-maximum barriers. Count separated cases certified among all cases with both peaks present. Report both differences, all mergers, falsifications and paired gains and losses. Report by pool, language and reference class. Show how often a second barrier accepting either a centroid or a visual certificate increases coverage. Compare with exact dense calculations. Retain all outcomes even if the centroid loses. Also compare the initial twelve responses, the forty development controls and the other three visual fits on the first twelve.
+* As a separate exploratory question, rank pairs by the smallest increase permitting a connection before seeing a new prompt. Lower values come first. The event is joining at least once in the twelve. Count ties as half for concordance and proportionally for the first 50 pairs. Retain pairs with missing endpoints as part of the operational list. The ranking was examined on the initial twelve before this follow-up.
+* Source data are [CWDset by Dou et al.](https://doi.org/10.5281/zenodo.22950251) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Only derived results are distributed.
