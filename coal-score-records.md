@@ -1,6 +1,6 @@
 # Score records for checking changes in predicted connectivity
 
-[Download the checks](./coal-score-records.zip) (309,903 bytes). SHA-256 1f2f169f36154a16d1757cd89a1383b76bca8852bda626854c2fd9c5ef93a51a.
+[Download the checks](./coal-score-records.zip) (309,915 bytes). SHA-256 6f2b47bc1c1004b4c7e38a86fbb4c99291434de6e6c3ac9285218df6500dbce0.
 
 This archive contains derived numerical records and verification code for GaoFen-2 coal waste detections. The [six earlier archives and setup instructions](https://github.com/answer112/coal-map-survey/blob/28a28b5e15f4b62ae9982844d6277258cb17f435/coal-paired-witnesses.md) provide inputs for the analyses below. The data are derived from [CWDset by Dou et al.](https://doi.org/10.5281/zenodo.22950251), CC BY 4.0. We processed visual maps, evaluated model predictions and derived decision, access and assignment records. No original imagery, label rasters, detector weights or language model weights are included.
 
